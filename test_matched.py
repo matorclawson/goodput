@@ -22,6 +22,14 @@ class Matched(unittest.TestCase):
             first[key] = first.get(key, 0) + 1
         self.assertEqual(sorted(first), [(1, "git"), (2, "jj"), (3, "git"), (4, "jj")])
 
+    def test_a_file_holds_one_kind_of_edit(self):
+        hot = list(matched.cells("jj", "hot"))
+        self.assertEqual({r["kind"] for r in hot}, {"hot"})
+        row = dict(hot[0], valid=True, verified=20, active_tasks_s=1, inclusive_tasks_s=1, setup_s=1)
+        self.assertIn("seed=1: jj missing", matched.summary([row]))
+        with self.assertRaisesRegex(ValueError, "one known kind"):
+            matched.summary([row, dict(row, engine="jj", kind="independent")])
+
     def test_records_keep_operations_and_failures(self):
         small = dict(next(matched.cells()), workers=2, delay=0)
         engines = ["git", "jj"] if jj.executable() else ["git"]

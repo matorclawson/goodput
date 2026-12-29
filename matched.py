@@ -1,6 +1,6 @@
 """Matched engine runs: the same queue_run cells on each engine, every outcome kept.
 
-    python3 matched.py run OUT.jsonl [--against NAME]
+    python3 matched.py run OUT.jsonl [--against NAME] [--kind hot]
     python3 matched.py summary OUT.jsonl
 
 run needs a clean Git clone, so that the recorded commit is the code that ran.
@@ -8,6 +8,9 @@ run needs a clean Git clone, so that the recorded commit is the code that ran.
 Each file compares Git with one other backend, jj unless --against names another. A cell a
 backend cannot run is recorded as unsupported and its pair is left out of both medians.
 Backends with weaker guarantees are named in the summary.
+
+Edits are independent unless --kind hot, which skews them towards a few files so that
+concurrent changes conflict. A file holds one kind.
 
 Runs are sequential and the engine order is reversed on every other seed. jj results are a
 hybrid, jj workspaces with Git publication (ADAPTER.md), and compare this adapter rather
@@ -32,6 +35,7 @@ import vcs
 from adapters import jj
 
 MODES, WORKERS = ("pooled", "cold"), (10, 20)
+KINDS = ("independent", "hot")
 POLICIES, SEEDS = ("serial_queue", "batched_queue"), (1, 2, 3, 4)
 OPERATIONS = ("init_repo", "snapshot", "create_workspace", "refresh", "commit", "assemble",
               "tree", "publish", "audit")
@@ -70,13 +74,13 @@ SCOPE = ("setup_s is creating the workspaces. tasks/s excludes it; tasks/s_with_
 ENVIRONMENT = ("source", "git_version", "jj_version", "python", "platform", "machine", "cpus")
 
 
-def cells(against="jj"):
+def cells(against="jj", kind="independent"):
     """Every run in order. Neighbouring runs differ only by engine."""
     engines = ("git", against)
     for seed, workers, mode, policy in itertools.product(SEEDS, WORKERS, MODES, POLICIES):
         for engine in engines if seed % 2 else engines[::-1]:
             yield dict(engine=engine, mode=mode, policy=policy, workers=workers, seed=seed,
-                       rounds=2, delay=.05, kind="independent", retries=6, batch=4,
+                       rounds=2, delay=.05, kind=kind, retries=6, batch=4,
                        verify_slots=4)
 
 
@@ -136,10 +140,10 @@ def provenance():
                 machine=platform.machine(), cpus=os.cpu_count())
 
 
-def run(path, trials=None, against="jj"):
+def run(path, trials=None, against="jj", kind="independent"):
     host = provenance()
     with open(path, "x") as out:
-        for index, options in enumerate(trials or cells(against)):
+        for index, options in enumerate(trials or cells(against, kind)):
             start = datetime.now(timezone.utc).isoformat(timespec="seconds")
             load = os.getloadavg()
             record = trial(options)
@@ -175,7 +179,10 @@ def summary(rows, expected=None):
     elif against == "git" or against not in MAPPING:
         raise ValueError(f"unknown comparison: {against!r}")
     if expected is None:
-        expected = cells(against)
+        kinds = {r.get("kind") for r in rows}
+        if len(kinds) > 1 or not kinds <= set(KINDS):
+            raise ValueError(f"one file holds one known kind of edit: {sorted(map(str, kinds))}")
+        expected = cells(against, kinds.pop())
     expected = list(expected)
     engines = sorted({c["engine"] for c in expected}, key=lambda name: (name != "git", name))
     plan = {identity(c): c for c in expected}
@@ -233,9 +240,10 @@ def main():
     p.add_argument("path")
     p.add_argument("--against", choices=sorted(set(vcs.BACKENDS) - {"git"}), default="jj",
                    help="backend that run pairs with Git")
+    p.add_argument("--kind", choices=KINDS, default="independent", help="edits that run makes")
     a = p.parse_args()
     if a.command == "run":
-        run(a.path, against=a.against)
+        run(a.path, against=a.against, kind=a.kind)
     else:
         with open(a.path) as f:
             print(summary([json.loads(line) for line in f]))

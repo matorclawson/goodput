@@ -1,6 +1,6 @@
 # Landscape
 
-Systems, coordination layers and benchmarks that bear on the Goodput question. Checked against the linked pages on 27 December 2026. **We have benchmarked Git only.** Nothing here ranks the others, and we have not installed them. Performance figures from vendors are their claims.
+Systems, coordination layers and benchmarks that bear on the Goodput question. The original survey was checked on 27 December 2026; SourceFS was added on 29 December. Goodput has recorded a first [Git and Jujutsu adapter comparison](results/MATCHED-b2d0995.md), not a ranking of the systems. Performance figures from vendors are their claims.
 
 ## Version control and workspaces
 
@@ -22,6 +22,12 @@ Systems, coordination layers and benchmarks that bear on the Goodput question. C
 | Cursor agent-swarm VCS | An unnamed system built for agent swarms, where a separate agent resolves conflicts. Cursor reports peaks near 1,000 commits per second. [Article](https://cursor.com/blog/agent-swarm-model-economics) | Unreleased |
 
 [Google's Scion](https://github.com/GoogleCloudPlatform/scion) shares the name but is an open-source agent orchestrator, not a version-control system.
+
+### Workspace and checkout layers
+
+| Layer | What is public | Feasibility here |
+| --- | --- | --- |
+| [SourceFS](https://www.source.dev/journal/beyond-the-git-bottleneck) | Source.dev describes a virtual filesystem and cache for Git checkouts, materializing content on demand; its other [technical overview](https://www.source.dev/journal/sourcefs-virtual-filesystem) also describes build replay. The vendor reports faster checkout and lower network and disk use; these are not Goodput measurements. | Vendor access and an independently runnable setup have not been established. It is a workspace layer over Git, not a new merge or publication protocol. A [conditional experiment](docs/sourcefs-feasibility.md) describes the controls and missing information. |
 
 ## Coordination and integration layers
 

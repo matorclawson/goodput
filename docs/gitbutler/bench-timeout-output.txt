@@ -1,0 +1,99 @@
+=== environment.txt ===
+commit=6eea12e92e3309d60ac03014ffdb9d7dfa504ae8
+BUT_BIN=/private/tmp/claude-501/s/068150415031/scratchpad/gb-home/but
+start_utc=2026-12-29T23:54:37Z
+Darwin Mac-mini.local 27.2.0 Darwin Kernel Version 27.2.0: Wed Oct 14 23:44:56 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T6041 arm64
+23:54  up 13 days, 10:21, 7 users, load averages: 5.56 12.52 11.32
+Python 3.14.6
+git version 2.55.0
+but 0.23.7
+
+=== run-1.meta ===
+start_utc=2026-12-29T23:54:37Z
+23:54  up 13 days, 10:21, 7 users, load averages: 5.56 12.52 11.32
+exit=0
+end_utc=2026-12-29T23:55:37Z
+23:55  up 13 days, 10:22, 7 users, load averages: 12.80 13.44 11.74
+
+=== run-1.stdout ===
+gitbutler, 10 agents x 2 rounds, hot overlap, serial_queue, 0.05 s check delay, seed 1
+  Goodput             0.36 verified tasks/s (setup excluded)
+  Throughput          0.70 attempts/s
+  Latency to decision p50 6.546 s, p99 19.283 s (n=39)
+  Latency to land     p50 14.731 s, p99 53.166 s (n=20)
+  Contention          19 text rejects, 0 stale, 1.95 attempts per task
+  Correctness         20 of 20 verified on final main
+  Workspace cost      1.71 s setup, 72 KiB disk per agent, RAM not measured
+  WARNING, weaker guarantee than Git: canonical main is a private Git ref, not a GitButler branch: a running `but` command can move refs/heads/main backwards
+
+=== run-1.stderr ===
+
+=== run-2.meta ===
+start_utc=2026-12-29T23:55:37Z
+23:55  up 13 days, 10:22, 7 users, load averages: 12.80 13.44 11.74
+exit=0
+end_utc=2026-12-29T23:56:26Z
+23:56  up 13 days, 10:23, 7 users, load averages: 13.44 13.63 11.92
+
+=== run-2.stdout ===
+gitbutler, 10 agents x 2 rounds, hot overlap, serial_queue, 0.05 s check delay, seed 1
+  Goodput             0.43 verified tasks/s (setup excluded)
+  Throughput          0.93 attempts/s
+  Latency to decision p50 4.785 s, p99 18.686 s (n=43)
+  Latency to land     p50 14.240 s, p99 39.379 s (n=20)
+  Contention          23 text rejects, 0 stale, 2.15 attempts per task
+  Correctness         20 of 20 verified on final main
+  Workspace cost      1.05 s setup, 72 KiB disk per agent, RAM not measured
+  WARNING, weaker guarantee than Git: canonical main is a private Git ref, not a GitButler branch: a running `but` command can move refs/heads/main backwards
+
+=== run-2.stderr ===
+
+=== run-3.meta ===
+start_utc=2026-12-29T23:56:26Z
+23:56  up 13 days, 10:23, 7 users, load averages: 13.44 13.63 11.92
+exit=1
+end_utc=2026-12-29T23:58:41Z
+23:58  up 13 days, 10:25, 7 users, load averages: 3.60 9.74 10.61
+
+=== run-3.stdout ===
+
+=== run-3.stderr ===
+Traceback (most recent call last):
+  File "/private/var/folders/4r/rgcwygr916g968vr2937yx8c0000gn/T/goodput-gitbutler-probe.1dydGNkH/checkout/goodput.py", line 166, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/private/var/folders/4r/rgcwygr916g968vr2937yx8c0000gn/T/goodput-gitbutler-probe.1dydGNkH/checkout/goodput.py", line 157, in main
+    result = bench(**args)
+  File "/private/var/folders/4r/rgcwygr916g968vr2937yx8c0000gn/T/goodput-gitbutler-probe.1dydGNkH/checkout/goodput.py", line 82, in bench
+    run = replay("pooled", workers=agents, rounds=rounds, delay=delay, kind=OVERLAP[overlap],
+                 retries=retries, policy=policy, seed=seed, engine=engine)
+  File "/private/var/folders/4r/rgcwygr916g968vr2937yx8c0000gn/T/goodput-gitbutler-probe.1dydGNkH/checkout/queue_run.py", line 271, in replay
+    integrate(group)
+    ~~~~~~~~~^^^^^^^
+  File "/private/var/folders/4r/rgcwygr916g968vr2937yx8c0000gn/T/goodput-gitbutler-probe.1dydGNkH/checkout/queue_run.py", line 132, in integrate
+    assembled = v.assemble(snap[0],changes)
+  File "/private/var/folders/4r/rgcwygr916g968vr2937yx8c0000gn/T/goodput-gitbutler-probe.1dydGNkH/checkout/adapters/gitbutler.py", line 143, in assemble
+    self.refresh(self.main, parent)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/private/var/folders/4r/rgcwygr916g968vr2937yx8c0000gn/T/goodput-gitbutler-probe.1dydGNkH/checkout/adapters/gitbutler.py", line 128, in refresh
+    self.but(self.repo, "branch", "delete", ws.name)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/var/folders/4r/rgcwygr916g968vr2937yx8c0000gn/T/goodput-gitbutler-probe.1dydGNkH/checkout/adapters/gitbutler.py", line 93, in but
+    out = self.run([self.exe, *args, "--json"], cwd).stdout
+          ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/var/folders/4r/rgcwygr916g968vr2937yx8c0000gn/T/goodput-gitbutler-probe.1dydGNkH/checkout/adapters/gitbutler.py", line 87, in run
+    p = subprocess.run(args, cwd=cwd, env=self.env, capture_output=True, text=True, timeout=90)
+  File "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 557, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 1221, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 2154, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/lib/python3.14/subprocess.py", line 1268, in _check_timeout
+    raise TimeoutExpired(
+    ...<2 lines>...
+            stderr=b''.join(stderr_seq) if stderr_seq else None)
+subprocess.TimeoutExpired: Command '['/private/tmp/claude-501/s/068150415031/scratchpad/gb-home/but', 'branch', 'delete', 'integration', '--json']' timed out after 90 seconds

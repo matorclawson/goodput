@@ -1,0 +1,33 @@
+Selected lines from macOS sample of PID 11119; intermediate stack frames and other threads omitted.
+
+Analysis of sampling but (pid 11119) every 1 millisecond
+Process:         gitbutler-tauri [11119]
+Path:            /private/tmp/*/GitButler.app/Contents/MacOS/gitbutler-tauri
+Load Address:    0x102474000
+Identifier:      com.gitbutler.app
+Version:         0.23.7 (0.23.7)
+Code Type:       ARM64
+Platform:        macOS
+Parent Process:  launchd [1]
+Target Type:     live task
+
+Date/Time:       2026-12-30 00:08:23.790 +0000
+Launch Time:     2026-12-30 00:06:50.640 +0000
+OS Version:      macOS 27.2.1 (26B131)
+Report Version:  7
+Analysis Tool:   /usr/bin/sample
+
+Physical footprint:         7921K
+
+    2345 Thread_266157746: gitoxide.in_parallel.produce.0
+    +               2345 _RNvNtNtCs2YFSGMdN647_18gix_worktree_state8checkout5entry9open_file  (in gitbutler-tauri) + 296  [0x1045c4b8c]
+    +                     2345 open  (in libsystem_kernel.dylib) + 64  [0x188bab960]
+    +                       2345 __open  (in libsystem_kernel.dylib) + 8  [0x188ba0680]
+    2345 Thread_266157747: gitoxide.in_parallel.produce.1
+    +               2345 _RNvNtNtCs2YFSGMdN647_18gix_worktree_state8checkout5entry9open_file  (in gitbutler-tauri) + 296  [0x1045c4b8c]
+    +                     2345 open  (in libsystem_kernel.dylib) + 64  [0x188bab960]
+    +                       2345 __open  (in libsystem_kernel.dylib) + 8  [0x188ba0680]
+    2345 Thread_266157749: gitoxide.in_parallel.produce.3
+                    2345 _RNvNtNtCs2YFSGMdN647_18gix_worktree_state8checkout5entry9open_file  (in gitbutler-tauri) + 296  [0x1045c4b8c]
+                          2345 open  (in libsystem_kernel.dylib) + 64  [0x188bab960]
+                            2345 __open  (in libsystem_kernel.dylib) + 8  [0x188ba0680]

@@ -40,3 +40,11 @@ This was observed only with a plain Git writer advancing a branch while `but` ra
 - `but` keeps worktrees and settings under HOME, which the adapter places inside the run's root. Storage figures therefore include its settings files.
 - Metrics are turned off before the first command. No remote, forge or AI feature is used, and network traffic was not monitored.
 - The licence is source-available, not open source.
+
+## Benchmark timeout observation
+
+On 29 December 2026, three sequential runs at commit `6eea12e92e3309d60ac03014ffdb9d7dfa504ae8` used `python3 goodput.py bench --engine gitbutler --agents 10 --overlap hot` with `but` 0.23.7. Two completed with 20 of 20 tasks verified; the third timed out after 90 seconds on `but branch delete integration --json` during integration refresh. The [captured output](bench-timeout-output.txt) includes the environment, timestamps, load, exit codes and traceback. The one-minute host load rose from 5.56 at the first run's start to 13.44 at the third on a 12-CPU shared macOS host. This is a busy-host observation, not an idle-host failure rate or evidence of a root cause. Further diagnosis should isolate the blocked `but` operation and concurrent repository activity.
+
+A second three-run sequence on the same host and commit, using Python 3.14.3, timed out in the first run on `but worktree new integration`; its other two runs each verified 20 of 20 tasks. The [second sequence output](bench-timeout-output-2.txt) records the traceback and load. These observations do not isolate the cause or establish a failure rate across hosts.
+
+A later run was sampled while `but worktree new integration` was stuck: the process had used 0.05 s of CPU and its three checkout threads stayed in the kernel's `open()` for the whole 3 s sample ([excerpt](bench-timeout-sample.txt)). In the maintainer's separate 4-minute control with no version control (three threads creating small files), `open()` stalled up to 3.1 s, 4 times over 1 s. The control's raw output was not kept. This is consistent with host file-open stalls, but the cause of the 90 s timeout remains unconfirmed: no 90 s stall was reproduced without GitButler, and an interaction with the adapter or GitButler is not ruled out.

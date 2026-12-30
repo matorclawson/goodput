@@ -1,0 +1,12 @@
+Excerpt from macOS `sample` (3 s) of one `but worktree new integration` process that had run for
+at least 45 s and had used 0.05 s of CPU. Three checkout threads were in open() in all 2345 samples.
+
+`ps` line taken just before the sample (pid, ppid, state, %cpu, CPU time):
+        11119 11118 U 0.0 0:00.05
+
+Sort by top of stack:
+        __psynch_cvwait  (in libsystem_kernel.dylib)        25795
+        __open  (in libsystem_kernel.dylib)        7035
+        __workq_kernreturn  (in libsystem_kernel.dylib)        2345
+        kevent  (in libsystem_kernel.dylib)        2345
+        semaphore_wait_trap  (in libsystem_kernel.dylib)        2345

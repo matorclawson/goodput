@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Protocol
 
 from adapters import CHALLENGERS
+from adapters.enroute import EnrouteBackend
 from adapters.git_http import GitHttpBackend
 from adapters.gitbase import ENV, GitBackend, git, provision
 from adapters.gitbutler import GitButlerBackend
@@ -47,7 +48,8 @@ class ForgeBackend(VCSBackend, Protocol):
 
 
 BACKENDS = {"git": GitBackend, "git-http": GitHttpBackend, "jj": JujutsuBackend, "pijul": PijulBackend,
-            "sapling": SaplingBackend, "gitbutler": GitButlerBackend, "oak": OakBackend}
+            "sapling": SaplingBackend, "gitbutler": GitButlerBackend, "oak": OakBackend,
+            "enroute": EnrouteBackend}
 
 
 def limits(name):

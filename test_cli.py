@@ -57,6 +57,16 @@ class CommandLine(unittest.TestCase):
                     mock.patch("goodput.subprocess.run", return_value=result):
                 self.assertEqual(run("doctor")[0], 1)
 
+    def test_doctor_says_when_the_forge_backends_cannot_run(self):
+        for protocols, state in (("file", "blocked"), ("file:http", "allowed")):
+            with self.subTest(protocols=protocols), \
+                    mock.patch.dict("os.environ", GIT_ALLOW_PROTOCOL=protocols):
+                lines = {line.split()[0]: line.split()[1] for line in run("doctor")[1].splitlines()}
+                self.assertEqual(lines["git-http"], state)
+                self.assertIn(lines["enroute"], ("usable", "unusable"))
+                if protocols == "file":
+                    self.assertEqual(lines["enroute"], "unusable")
+
     def test_unsupported_cells_are_not_measured(self):
         for argv in (["--repo-size", "large"], ["--agents", "1000"]):
             with self.subTest(argv=argv):

@@ -7,7 +7,7 @@ import shutil
 import subprocess
 import sys
 
-from adapters import CHALLENGERS, gitbutler, jj, oak, pijul, sapling
+from adapters import CHALLENGERS, enroute, git_http, gitbutler, jj, oak, pijul, sapling
 from queue_run import POLICIES, replay
 from vcs import BACKENDS
 from workload import quantile
@@ -58,6 +58,15 @@ def doctor():
         found = "found" if module.executable() else "missing"
         print(f"{module.NAME:<10} {found:<8} adapter available; `{module.EXECUTABLE}` or {variable}: "
               f"{module.INSTALL_URL}")
+    state = "allowed" if git_http.allowed() else "blocked"
+    print(f"{git_http.NAME:<10} {state:<8} adapter available; needs Git's http transport (GIT_ALLOW_PROTOCOL)")
+    try:
+        state = "usable" if enroute.executable() else "unusable"
+    except (OSError, subprocess.SubprocessError):
+        state = "unusable"
+    print(f"{enroute.NAME:<10} {state:<8} adapter available; needs {enroute.VERSION} (`{enroute.EXECUTABLE}` "
+          f"or ENROUTE_BIN), Git's http transport and an open-file limit of {enroute.MIN_FILES}: "
+          f"{enroute.INSTALL_URL}")
     print("A found program is matched by name only. Check that it is the tool you expect.")
     return 0 if usable else 1
 

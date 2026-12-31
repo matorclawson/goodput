@@ -21,7 +21,7 @@ A [CDTM Applied AI Lab](https://github.com/cdtmai) project.
 
 ## Where we stand
 
-As of 29 December 2026. Six backends run: Git, plus adapters for Jujutsu, Pijul, Sapling, GitButler and Oak. Everything recorded so far uses **scripted edits in local repositories**, with Git or with a hybrid of jj workspaces and Git publication. No live agents have been run. Only Jujutsu has been timed against Git, once, on a busy host.
+As of 29 December 2026. Git runs, plus adapters for Jujutsu, Pijul, Sapling, GitButler, Oak and the Enroute server. Everything recorded so far uses **scripted edits in local repositories**, with Git or with a hybrid of jj workspaces and Git publication. No live agents have been run. Only Jujutsu has been timed against Git, once, on a busy host.
 
 | Question | Status | What we found | Still open | Evidence |
 | --- | --- | --- | --- | --- |
@@ -62,6 +62,7 @@ The demo makes two edits that each pass alone and fail together: one switches to
 | `sapling` | Sapling and Git | `SL_BIN` | 0.2.20261103-145137 | [Adapter](adapters/sapling.py) |
 | `gitbutler` | GitButler's `but` and Git | `BUT_BIN` (the file must be named `but`) | 0.23.7 | [Mapping](docs/gitbutler/MAPPING.md) |
 | `oak` | Oak | `OAK_BIN` | 0.109.1 | [Mapping](docs/oak/MAPPING.md) |
+| `enroute` | Enroute and Git | `ENROUTE_BIN` | 0.4.2 | [Contract](ADAPTER.md#venue-classes) |
 
 ```sh
 python3 goodput.py bench --engine jj --agents 10 --overlap hot

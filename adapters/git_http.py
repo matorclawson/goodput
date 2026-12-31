@@ -46,10 +46,10 @@ def serve(projects):
             """None if the request is larger than MAX_BODY."""
             if self.headers.get("Transfer-Encoding", "").lower() != "chunked":
                 size = int(self.headers.get("Content-Length") or 0)
-                return self.rfile.read(size) if size <= MAX_BODY else None
+                return self.rfile.read(size) if 0 <= size <= MAX_BODY else None
             data = b""
             while size := int(self.rfile.readline().split(b";")[0], 16):
-                if len(data) + size > MAX_BODY:
+                if size < 0 or len(data) + size > MAX_BODY:
                     return None
                 data += self.rfile.read(size)
                 self.rfile.readline()
@@ -107,11 +107,16 @@ class GitHttpBackend(GitBackend):
 
     def init_repo(self):
         super().init_repo()
-        projects = self.root / "server"
+        self.url = self.start_server()
+
+    def start_server(self):
+        """Start the server for an empty repository and return its URL."""
+        # queue_run.storage counts what is under store/ as metadata.
+        projects = self.root / "store" / "server"
         git(self.root, "init", "-q", "--bare", "-b", "main", str(projects / "repo.git"))
         git(projects / "repo.git", "config", "http.receivepack", "true")
         self.server, base = serve(projects)
-        self.url = base + "/repo.git"
+        return base + "/repo.git"
 
     def close(self):
         if self.server:

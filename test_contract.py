@@ -19,13 +19,14 @@ import compare
 import matched
 import report
 import setup_probe
-from adapters import CHALLENGERS, gitbutler, jj, oak, pijul, sapling, git_http
+from adapters import CHALLENGERS, enroute, gitbutler, jj, oak, pijul, sapling, git_http
 from queue_run import replay, storage, POLICIES
 from vcs import BACKENDS, VENUE_CLASSES, backend, git, one_venue, opened
 from workload import fixture, verify
 
 # A challenger is tested only where its program is installed.
-OPTIONAL = {"git-http": git_http, "jj": jj, "pijul": pijul, "sapling": sapling, "gitbutler": gitbutler, "oak": oak}
+OPTIONAL = {"git-http": git_http, "jj": jj, "pijul": pijul, "sapling": sapling, "gitbutler": gitbutler, "oak": oak,
+            "enroute": enroute}
 INSTALLED = [name for name in BACKENDS if name not in OPTIONAL or OPTIONAL[name].executable()]
 HTTP = "git-http" in INSTALLED
 
@@ -170,6 +171,16 @@ class BackendContract(unittest.TestCase):
                 metadata=blocks("store","store/data"), caches=0,
                 files=blocks("main","main/store","main/store/data","main/parents","main/parents/data")))
 
+    @unittest.skipUnless(HTTP,"needs Git's http transport")
+    def test_git_http_server_repository_is_counted_as_metadata(self):
+        with tempfile.TemporaryDirectory() as tmp, opened("git-http",Path(tmp),"pooled") as v:
+            v.init_repo()
+            (v.main/"file").write_bytes(b"x"*4096)
+            before = storage(Path(tmp))
+            v.snapshot()  # pushes to the server
+            self.assertGreater(storage(Path(tmp))["metadata"],before["metadata"])
+            self.assertEqual(storage(Path(tmp))["files"],before["files"])
+
     def test_every_backend_declares_a_venue_class(self):
         for engine, cls in BACKENDS.items():
             with self.subTest(engine=engine):
@@ -196,7 +207,7 @@ class BackendContract(unittest.TestCase):
                         self.assertRaisesRegex(ValueError,"venue class",compare.summary,path)
 
     def test_adapters_import_on_their_own(self):
-        for module in ("gitbase","git_http","gitbutler","jj","oak","pijul","sapling"):
+        for module in ("enroute","gitbase","git_http","gitbutler","jj","oak","pijul","sapling"):
             with self.subTest(module=module):
                 done = subprocess.run([sys.executable,"-B","-c",f"import adapters.{module}"],
                                       cwd=Path(__file__).parent,capture_output=True,text=True)
@@ -222,6 +233,15 @@ class BackendContract(unittest.TestCase):
                         self.addCleanup(link.close)
                         link.request("POST",path,body=body)
                         self.assertEqual(link.getresponse().status,413)
+            for headers, body in (({"Content-Length":"-1"}, b""),({"Transfer-Encoding":"chunked"}, b"-1\r\n")):
+                with self.subTest(negative=next(iter(headers))):
+                    link = http.client.HTTPConnection(url.hostname,url.port,timeout=30)
+                    self.addCleanup(link.close)
+                    link.putrequest("POST",path)
+                    for name,value in headers.items():
+                        link.putheader(name,value)
+                    link.endheaders(body)
+                    self.assertEqual(link.getresponse().status,413)
 
     def test_git_subprocesses_keep_a_transport_restriction(self):
         code = ("import sys; from adapters import gitbase,gitbutler,jj,sapling\n"

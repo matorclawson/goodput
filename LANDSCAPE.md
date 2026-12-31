@@ -31,7 +31,7 @@ Systems, coordination layers and benchmarks that bear on the Goodput question. T
 
 ## Forges and code storage
 
-Where changes are published and reviewed. None of the systems in these tables has a Goodput adapter yet, and nothing here has been measured. Capabilities and figures are the vendors' claims. `local_forge` can be tested on one machine; `remote_forge` includes a network and is [ranked separately](ADAPTER.md#venue-classes). Scion and Pando are [above](#reference-designs-we-cannot-run). Sources and the date each was read are in [SOURCES.md](SOURCES.md).
+Where changes are published and reviewed. Of the systems in these tables only Enroute has a Goodput adapter (`--engine enroute`), and nothing here has been measured. Capabilities and figures are the vendors' claims. `local_forge` can be tested on one machine; `remote_forge` includes a network and is [ranked separately](ADAPTER.md#venue-classes). Scion and Pando are [above](#reference-designs-we-cannot-run). Sources and the date each was read are in [SOURCES.md](SOURCES.md).
 
 ### Self-hostable (`local_forge`)
 

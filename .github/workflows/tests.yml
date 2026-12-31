@@ -64,3 +64,14 @@ jobs:
         env:
           ADAPTER: ${{ matrix.name }}
         run: bash "ci/adapters/$ADAPTER.sh"
+
+  adapter-gate:
+    if: always()
+    needs: [adapter-list, adapter]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require all adapter jobs
+        env:
+          LIST_RESULT: ${{ needs.adapter-list.result }}
+          ADAPTER_RESULT: ${{ needs.adapter.result }}
+        run: test "$LIST_RESULT" = success && test "$ADAPTER_RESULT" = success

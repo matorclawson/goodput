@@ -59,7 +59,7 @@ jobs:
         if: matrix.name == 'pijul'
         with:
           path: ~/pijul
-          key: pijul-1.0.0-beta.26-${{ runner.os }}
+          key: pijul-${{ runner.os }}-${{ hashFiles('ci/adapters/pijul.sh') }}
       - name: Run adapter tests
         env:
           ADAPTER: ${{ matrix.name }}

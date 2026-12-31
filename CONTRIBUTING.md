@@ -39,7 +39,7 @@ Stage only the intended files, review `git diff --cached`, commit and push your 
 
 ## Keep the changelog
 
-Every pull request that changes results, behaviour, method or a decision adds a line to [CHANGELOG.md](CHANGELOG.md) under **Unreleased**. Write it for someone outside the project, and leave out private details.
+Every pull request that changes results, behaviour, method or a decision adds a fragment under [changelog.d](changelog.d/README.md). Write it for someone outside the project, and leave out private details.
 
 ## Review a contribution
 
